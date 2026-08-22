@@ -1,0 +1,33 @@
+# Maven
+target/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+
+# Environment / secrets
+.env
+*.env
+
+# Local configuration containing secrets
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# Environment variables / secrets
+.env
+
+# Local application configuration
+application.properties
