@@ -1,9 +1,10 @@
 package com.abdulsammad.gym_tracker.service;
 
 import java.time.LocalDateTime;
+
 import java.util.Optional;
 
-
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +19,12 @@ import com.abdulsammad.gym_tracker.exception.InvalidCredentialsException;
 import com.abdulsammad.gym_tracker.repository.UserRepository;
 import com.abdulsammad.gym_tracker.security.JwtService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 @Service
 public class UserService {
 	
+	private static final Logger logger = LoggerFactory.getLogger(UserService.class);
 	private final JwtService jwtservice;
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
@@ -63,7 +67,7 @@ public class UserService {
 		registerResponse.setSuccess(true);
 		registerResponse.setMessage("Welcome to GYM-Tracker community "+userResponse.getName());
 		registerResponse.setUser(userResponse);
-		
+		logger.info("Registration Successful {}",userResponse.getName());
 		return registerResponse;
 	}
 	
@@ -101,7 +105,7 @@ public class UserService {
 			loginResponse.setUser(userresponse);
 			loginResponse.setToken(token);
 			
-			
+			logger.info("Login Successful {}", user.getName());
 		}else {
 			throw new InvalidCredentialsException("Invalid Credentials");
 		}

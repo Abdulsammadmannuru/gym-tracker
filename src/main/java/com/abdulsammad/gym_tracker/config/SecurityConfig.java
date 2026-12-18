@@ -1,6 +1,6 @@
 package com.abdulsammad.gym_tracker.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -15,10 +15,12 @@ import com.abdulsammad.gym_tracker.security.JwtAuthenticationFilter;
 @Configuration
 public class SecurityConfig {
 	
-	@Autowired
+	
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
-	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+	private final CorrelationId correlationId;
+	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,CorrelationId correlationId) {
 		this.jwtAuthenticationFilter=jwtAuthenticationFilter;
+		this.correlationId=correlationId;
 	}
 
 	@Bean
@@ -28,17 +30,30 @@ public class SecurityConfig {
 	
 	@Bean
 	public SecurityFilterChain securityFilterChain (HttpSecurity http) throws Exception {
-		 http.authorizeHttpRequests(auth-> auth.requestMatchers("/api/users/register","/api/users/login")
+		 http.authorizeHttpRequests(auth-> auth.requestMatchers("/api/users/register","/api/users/login","/actuator/health","/actuator/info")
 				.permitAll()
 				.anyRequest()
 				.authenticated()
 				)
 		 .csrf(csrf->csrf.disable()) 
 		 .formLogin(f->f.disable())
-		 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+		 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+		 .addFilterBefore(correlationId,JwtAuthenticationFilter.class);
 		 return http.build();
 		
 	}
+	
+	@Bean
+	public FilterRegistrationBean<CorrelationId> correlationFilterRegistration(
+	        CorrelationId correlationId) {
 
+	    FilterRegistrationBean<CorrelationId> registrationBean =
+	            new FilterRegistrationBean<>();
+
+	    registrationBean.setFilter(correlationId);
+	    registrationBean.setEnabled(false);
+
+	    return registrationBean;
+	}
 	
 }

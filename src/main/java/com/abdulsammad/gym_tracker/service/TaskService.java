@@ -6,6 +6,8 @@ import org.springframework.data.domain.PageRequest;
 
 import java.time.LocalDateTime;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,6 +34,7 @@ import java.util.Optional;
 @Service
 public class TaskService {
 	
+	private Logger logger = LoggerFactory.getLogger(TaskService.class);
     private final UserRepository userrepository;
 	private final TaskRepository taskrepository;
 	private final CurrentUserService currentUserService;
@@ -40,6 +43,7 @@ public class TaskService {
 		this.userrepository = userrepository;
 		this.currentUserService=currentUserService;
 	}
+	
 	
 	private TaskResponse mapToTaskResponse(Task task) {
 		TaskResponse taskresponse = new TaskResponse();
@@ -71,6 +75,7 @@ public class TaskService {
 		//we are saving the data into the data base.
 		Task savedTask = taskrepository.save(task);
 		
+		logger.info("Task created successfully and Task id {}" ,savedTask.getId() );
 		//we need to seting the Task details here just taking from the DB after save it eill store from there we will get
 //		taskresponse.setId(savedTask.getId());
 //		taskresponse.setCreatedAt(savedTask.getCreatedAt());
@@ -114,6 +119,7 @@ public class TaskService {
 			taskresponses.add(taskresponse);
 			
 		}
+		logger.info("Task Retrival Successfull");
 		//just returnning the object we need 
 		return taskresponses;
 	}
@@ -132,7 +138,7 @@ public class TaskService {
 //		taskresponse.setStatus(task.getStatus());
 //		taskresponse.setCreatedAt(task.getCreatedAt());
 //		taskresponse.setTaskName(task.getTaskName());
-		
+		logger.info("Task BY ID retrival successfull");
 		return mapToTaskResponse(task);
 	}
 
@@ -160,6 +166,7 @@ public class TaskService {
 //		taskresponse.setStatus(savedTask.getStatus());
 //		taskresponse.setTaskName(savedTask.getTaskName());
 		TaskResponse taskresponse = mapToTaskResponse(savedTask);
+		logger.info("Task status changed to Complted " );
 		return taskresponse;
 		
 	}
@@ -176,7 +183,7 @@ public class TaskService {
 		taskresponse.setSuccess(true);
 		taskresponse.setMessage("Successfully deleted... "+task.getTaskName());
 		taskresponse.setTask(null);
-		
+		logger.info("Task Deleted " );
 		return taskresponse;
 		
 	}
@@ -201,6 +208,7 @@ public class TaskService {
 //		taskresponse.setTaskName(savedTask.getTaskName());
 //		
 		TaskResponse taskresponse = mapToTaskResponse(savedTask);
+		logger.info("Task Name changed successfully " );
 		return taskresponse;
 	}
 	
@@ -221,14 +229,17 @@ public class TaskService {
 			
 			taskresponses.add(response);
 		}
+		logger.info("Task By status trrival successfull " );
 		return taskresponses;		
 	}
 	
 	public List<TaskResponse> getCompltedTasks(Long userId){
+		logger.info("Task status Complted  all tasks  " );
 		return getTaskByStatus(userId,TaskStatus.COMPLETED);
 	}
 	
 	public List<TaskResponse> getPendingTasks(Long userId){
+		logger.info("Task status pending all tasks " );
 		return getTaskByStatus(userId,TaskStatus.PENDING);
 	}
 	
@@ -255,8 +266,15 @@ public class TaskService {
 //	}
 	public Page<TaskResponse> getTasks(Long userId,int page,int size,String sort,String search){
 		
+		
+		if(page < 0||size <=0 || size >100 ) {
+			throw new InvalidSortParameterException("Invalid pagination parameters.\n"
+					+ "Page must be >= 0 and size must be between 1 and 100.");
+			
+		}
 		//first verify weather the user exist or not
 		userrepository.findById(userId).orElseThrow(()->new UserNotFoundException("User Not Found..."));
+		
 		
 		
 		
